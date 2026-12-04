@@ -1,0 +1,157 @@
+<Window x:Class="PlayMusicReceiver.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PlayMusic Receiver" Height="800" Width="1280"
+        MinHeight="680" MinWidth="1000" WindowStartupLocation="CenterScreen"
+        Background="#090D14" Foreground="#F5F7FA">
+    <Window.Resources>
+        <Style x:Key="TransportButton" TargetType="Button">
+            <Setter Property="Width" Value="60"/>
+            <Setter Property="Height" Value="50"/>
+            <Setter Property="Margin" Value="7,0"/>
+            <Setter Property="Background" Value="#202B3B"/>
+            <Setter Property="Foreground" Value="#F5F7FA"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="MainTransportButton" TargetType="Button" BasedOn="{StaticResource TransportButton}">
+            <Setter Property="Width" Value="112"/>
+            <Setter Property="Background" Value="#0284C7"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" LastChildFill="False" Margin="0,0,0,20">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="PLAYMUSIC" FontSize="15" FontWeight="Bold" Foreground="#7DD3FC"/>
+                <TextBlock Text="BLUETOOTH MUSIC RECEIVER" FontSize="11" Foreground="#8290A3" Margin="0,4,0,0"/>
+            </StackPanel>
+            <Border DockPanel.Dock="Right" Background="#14251F" CornerRadius="16" Padding="14,8">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="8" Height="8" Fill="#4ADE80" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="ConnectionStatus" Text="BLUETOOTH NOT CONNECTED" Foreground="#86EFAC" FontSize="11" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Border>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="310"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Car-stereo style device selector -->
+            <Border Grid.Column="0" Background="#111A27" CornerRadius="20"
+                    BorderBrush="#253247" BorderThickness="1" Padding="18" Margin="0,0,22,0">
+                <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Top">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock Text="◉" Foreground="#7DD3FC" FontSize="19" Margin="0,0,9,0"/>
+                            <TextBlock Text="Bluetooth" FontSize="22" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <TextBlock Text="เลือกโทรศัพท์หรืออุปกรณ์ที่ต้องการจับคู่" Foreground="#8290A3"
+                                   FontSize="11" TextWrapping="Wrap" Margin="0,0,0,18"/>
+                        <Button Content="ค้นหาอุปกรณ์ใกล้เคียง" Click="RefreshDevices_Click"
+                                Background="#075985" Foreground="White" BorderThickness="0"
+                                Padding="12,11" FontWeight="SemiBold" Cursor="Hand"/>
+                        <TextBlock Text="อุปกรณ์ที่พบ" Foreground="#7DD3FC" FontSize="11"
+                                   FontWeight="Bold" Margin="0,20,0,8"/>
+                    </StackPanel>
+
+                    <ListBox x:Name="DevicesList" Background="Transparent" BorderThickness="0"
+                             Foreground="#F5F7FA" SelectionChanged="DevicesList_SelectionChanged"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="9"/>
+                                <Setter Property="Margin" Value="0,0,0,7"/>
+                                <Setter Property="Background" Value="#1A2636"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold"
+                                               TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding StateLabel}" FontSize="10" Foreground="#8FA1B8"
+                                               Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <Button x:Name="PairButton" Content="จับคู่ / เชื่อมต่อ" Click="Pair_Click"
+                                IsEnabled="False" Background="#0284C7" Foreground="White"
+                                BorderThickness="0" Padding="12,12" FontWeight="Bold" Cursor="Hand"/>
+                        <TextBlock x:Name="BluetoothMessage"
+                                   Text="กดค้นหาเพื่อแสดงอุปกรณ์ Bluetooth ที่ Windows ตรวจพบ"
+                                   Foreground="#8290A3" FontSize="10" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Now playing area -->
+            <Border Grid.Column="1" Background="#111A27" CornerRadius="20"
+                    BorderBrush="#253247" BorderThickness="1" Padding="26">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.05*"/>
+                        <ColumnDefinition Width="1*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="#192638" CornerRadius="18" Margin="0,0,25,0">
+                        <Grid>
+                            <TextBlock Text="♪" FontSize="150" Foreground="#35445B"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock Text="ALBUM ARTWORK" FontSize="11" Foreground="#718096"
+                                       HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,25"/>
+                        </Grid>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="NOW PLAYING" FontSize="11" Foreground="#7DD3FC"
+                                   FontWeight="Bold" Margin="0,0,0,20"/>
+                        <TextBlock x:Name="SongTitle" Text="Waiting for a song" FontSize="31"
+                                   FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="ArtistName" Text="Artist name" FontSize="18"
+                                   Foreground="#A8B3C4" Margin="0,12,0,0"/>
+                        <TextBlock x:Name="AlbumName" Text="Album name" FontSize="14"
+                                   Foreground="#718096" Margin="0,8,0,32"/>
+                        <Slider x:Name="ProgressSlider" Minimum="0" Maximum="100" Value="0"
+                                IsEnabled="False" Foreground="#38BDF8"/>
+                        <DockPanel Margin="0,0,0,25">
+                            <TextBlock Text="--:--" Foreground="#8290A3"/>
+                            <TextBlock Text="--:--" Foreground="#8290A3" DockPanel.Dock="Right"/>
+                        </DockPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Button Content="|◀" Click="Previous_Click" Style="{StaticResource TransportButton}"/>
+                            <Button Content="▶ / ❚❚" Click="PlayPause_Click" Style="{StaticResource MainTransportButton}"/>
+                            <Button Content="▶|" Click="Next_Click" Style="{StaticResource TransportButton}"/>
+                        </StackPanel>
+                        <TextBlock x:Name="ControlMessage"
+                                   Text="จับคู่โทรศัพท์ก่อน จากนั้นทดสอบการรับข้อมูลเพลงและเสียง"
+                                   Foreground="#8290A3" FontSize="10" TextWrapping="Wrap"
+                                   TextAlignment="Center" Margin="0,22,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <DockPanel Grid.Row="2" Margin="0,18,0,0">
+            <TextBlock Text="PLAYMUSIC RECEIVER  •  WINDOWS" Foreground="#64748B" FontSize="10"/>
+            <TextBlock Text="Bluetooth pairing interface + media player foundation"
+                       Foreground="#64748B" FontSize="10" DockPanel.Dock="Right"/>
+        </DockPanel>
+    </Grid>
+
+</Window>
